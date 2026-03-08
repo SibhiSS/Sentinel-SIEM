@@ -19,7 +19,6 @@ body {
     font-family: 'Inter', sans-serif;
 }
 
-/* Navigation Bar */
 .navbar {
     background-color: #0F1724;
     padding: 15px 30px;
@@ -45,7 +44,6 @@ body {
     color: white;
 }
 
-/* Main Layout */
 .dashboard {
     max-width: 1200px;
     margin: 30px auto;
@@ -55,7 +53,6 @@ body {
     gap: 20px;
 }
 
-/* Cards */
 .card,
 .card-upload {
     background-color: var(--card-color);
@@ -71,7 +68,6 @@ body {
     padding-bottom: 10px;
 }
 
-/* Specific Layout Adjustments */
 .card-upload {
     grid-column: span 1;
 }
@@ -104,7 +100,6 @@ body {
     grid-column: span 3;
 }
 
-/* Upload Section */
 .upload-area {
     border: 2px dashed #3b82f6;
     padding: 30px;
@@ -132,7 +127,6 @@ body {
     cursor: pointer;
 }
 
-/* Lists and Tables */
 ul.simple-list li {
     padding: 10px 0;
     border-bottom: 1px solid #252F40;
@@ -156,7 +150,6 @@ th {
     color: #94A3B8;
 }
 
-/* Simple Chart Bar */
 .chart-container {
     display: flex;
     align-items: flex-end;
@@ -174,7 +167,6 @@ th {
     opacity: 1;
 }
 
-/* Utilities */
 .text-red {
     color: #ef4444;
 }
