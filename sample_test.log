@@ -1,0 +1,87 @@
+2026-03-31 00:01:03 INFO  System startup complete. All services initialized.
+2026-03-31 00:02:15 INFO  Scheduled task: nightly backup started.
+2026-03-31 00:05:44 INFO  User admin logged in from 192.168.1.10.
+2026-03-31 00:07:21 WARN  High CPU usage detected on node-2 (87%).
+2026-03-31 00:08:00 INFO  Auto-scaling triggered for node-2.
+2026-03-31 00:09:13 ERROR Failed login attempt for user root from 203.0.113.99.
+2026-03-31 00:09:45 ERROR Failed login attempt for user root from 203.0.113.99.
+2026-03-31 00:10:01 ERROR Failed login attempt for user root from 203.0.113.99.
+2026-03-31 00:10:22 WARN  Brute force alert: 3 failed attempts from 203.0.113.99.
+2026-03-31 00:10:45 INFO  IP 203.0.113.99 temporarily blocked by firewall rule FW-442.
+2026-03-31 00:12:03 INFO  User jdoe logged in from 10.0.0.14.
+2026-03-31 00:15:30 INFO  User jdoe accessed /admin/settings.
+2026-03-31 00:16:00 WARN  Unauthorized access attempt to /admin/delete by jdoe.
+2026-03-31 00:16:10 ERROR Access denied: jdoe does not have DELETE privileges.
+2026-03-31 00:18:55 INFO  Database connection pool rebalanced. Active connections: 48.
+2026-03-31 00:20:01 INFO  SSL certificate check passed for sentinel.internal.
+2026-03-31 00:22:30 ERROR Database query timeout on table event_logs (>5000ms).
+2026-03-31 00:22:35 WARN  Slow query warning: SELECT * FROM event_logs WHERE timestamp > '2026-03-30'.
+2026-03-31 00:23:00 INFO  Query cache cleared. Performance nominal.
+2026-03-31 00:25:44 INFO  User msmith logged in from 192.168.1.32.
+2026-03-31 00:27:10 INFO  Patch KB2026-03 applied successfully to host WS-07.
+2026-03-31 00:28:45 WARN  Disk usage on /var/log is at 88%. Consider log rotation.
+2026-03-31 00:30:00 INFO  Scheduled log rotation completed.
+2026-03-31 00:32:15 ERROR Critical: Intrusion detection rule IDS-9001 triggered from 45.33.32.156.
+2026-03-31 00:32:20 WARN  Alert: Suspicious port scan detected from 45.33.32.156 on ports 22,80,443,8080.
+2026-03-31 00:32:30 INFO  IDS alert forwarded to SOC team.
+2026-03-31 00:33:01 INFO  Firewall rule FW-443 created to block 45.33.32.156.
+2026-03-31 00:35:11 ERROR Failed to write to audit log: permission denied on /var/audit/siem.log.
+2026-03-31 00:35:20 WARN  Audit logging degraded. Manual review required.
+2026-03-31 00:36:00 INFO  Permissions corrected on /var/audit/siem.log by admin.
+2026-03-31 00:37:30 INFO  Audit logging restored to normal operation.
+2026-03-31 00:40:00 INFO  User bwilson logged in from 10.0.0.22.
+2026-03-31 00:41:15 INFO  File /data/reports/q1_2026.pdf accessed by bwilson.
+2026-03-31 00:43:00 WARN  VPN tunnel to remote-branch-02 dropped unexpectedly.
+2026-03-31 00:43:10 INFO  VPN reconnect attempt 1 for remote-branch-02.
+2026-03-31 00:43:25 INFO  VPN reconnect attempt 2 for remote-branch-02.
+2026-03-31 00:43:40 INFO  VPN tunnel to remote-branch-02 re-established.
+2026-03-31 00:45:00 INFO  Threat feed updated: 1,243 new malicious IPs loaded.
+2026-03-31 00:47:30 ERROR Malware signature match on file C:\Users\bwilson\Downloads\invoice.exe (TrojanDownloader.GenX).
+2026-03-31 00:47:32 WARN  Quarantine alert: File invoice.exe moved to quarantine on WS-22.
+2026-03-31 00:47:45 INFO  Endpoint security agent notified on WS-22.
+2026-03-31 00:48:00 INFO  User bwilson session terminated by security policy.
+2026-03-31 00:50:10 INFO  Antivirus full scan started on WS-22.
+2026-03-31 00:55:00 INFO  Antivirus scan complete on WS-22. 1 threat quarantined, 0 active threats.
+2026-03-31 01:00:00 INFO  Hourly health check: all primary systems operational.
+2026-03-31 01:01:45 ERROR LDAP authentication server unreachable at ldap://192.168.1.5:389.
+2026-03-31 01:02:00 WARN  Fallback LDAP server activated at ldap://192.168.1.6:389.
+2026-03-31 01:02:15 INFO  LDAP failover successful. Authentication requests rerouted.
+2026-03-31 01:05:30 INFO  User admin changed password for account svc-monitor.
+2026-03-31 01:08:44 WARN  Alert: New admin account 'svc-temp-01' created outside of provisioning workflow.
+2026-03-31 01:09:00 ERROR Policy violation: Admin account created without approval ticket.
+2026-03-31 01:09:15 INFO  Account svc-temp-01 disabled pending review.
+2026-03-31 01:10:00 INFO  Incident ticket INC-2026-031 opened for svc-temp-01 creation.
+2026-03-31 01:12:00 INFO  Nightly backup completed successfully. 14.2 GB archived to backup-srv-01.
+2026-03-31 01:15:00 INFO  User kpatel logged in from 192.168.1.55.
+2026-03-31 01:16:30 INFO  Report generation job started by kpatel.
+2026-03-31 01:18:00 INFO  Report exported: threat_summary_march_2026.pdf.
+2026-03-31 01:20:00 INFO  User kpatel logged out.
+2026-03-31 01:22:31 ERROR Disk write failure on /mnt/data-store-03. I/O error detected.
+2026-03-31 01:22:35 WARN  RAID array degraded on storage node SN-03. Rebuilding parity.
+2026-03-31 01:23:00 INFO  RAID rebuild started. Estimated time: 47 minutes.
+2026-03-31 01:25:10 INFO  User admin acknowledged RAID alert on SN-03.
+2026-03-31 01:30:00 INFO  System memory usage: 61%. Within normal thresholds.
+2026-03-31 01:35:00 INFO  Scheduled vulnerability scan completed. 2 medium, 0 high CVEs found.
+2026-03-31 01:35:10 WARN  CVE-2025-1138 found on host WS-04. Patch available.
+2026-03-31 01:35:11 WARN  CVE-2025-2204 found on host WS-11. Patch available.
+2026-03-31 01:36:00 INFO  Patch deployment queued for WS-04 and WS-11 at 02:00.
+2026-03-31 01:40:00 INFO  User jdoe logged out.
+2026-03-31 01:42:30 ERROR Network switch SW-03 link down on port GigE1/0/12.
+2026-03-31 01:42:35 WARN  Traffic rerouted through redundant path via SW-04.
+2026-03-31 01:43:00 INFO  Network operations team notified.
+2026-03-31 01:50:00 INFO  All scheduled jobs completed for 01:00–02:00 window.
+2026-03-31 02:00:00 INFO  Patch deployed to WS-04. System rebooting.
+2026-03-31 02:01:30 INFO  WS-04 back online. Patch KB2026-04 confirmed applied.
+2026-03-31 02:00:01 INFO  Patch deployed to WS-11. System rebooting.
+2026-03-31 02:02:00 INFO  WS-11 back online. Patch KB2026-04 confirmed applied.
+2026-03-31 02:05:00 INFO  RAID rebuild on SN-03: 30% complete.
+2026-03-31 02:10:00 INFO  Firewall rule review completed. 3 stale rules removed.
+2026-03-31 02:15:00 WARN  Alert: Outbound traffic spike detected from 192.168.1.77 (2.1 GB in 5 min).
+2026-03-31 02:15:10 ERROR Potential data exfiltration from host WS-14 (192.168.1.77).
+2026-03-31 02:15:15 INFO  Host WS-14 network access suspended by automated policy.
+2026-03-31 02:15:20 INFO  SOC alert raised: INC-2026-032 - Possible data exfiltration on WS-14.
+2026-03-31 02:20:00 INFO  IR team investigating INC-2026-032.
+2026-03-31 02:30:00 INFO  RAID rebuild on SN-03: 65% complete.
+2026-03-31 02:45:00 INFO  RAID rebuild on SN-03: 90% complete.
+2026-03-31 02:50:00 INFO  RAID rebuild on SN-03 complete. Array healthy.
+2026-03-31 03:00:00 INFO  System health check: all services operational. No critical alerts active.

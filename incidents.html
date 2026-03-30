@@ -6,7 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Incidents - Sentinel SIEM</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com">
+    <style>
+        .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+        .toolbar input { flex:1; min-width:180px; padding:8px 12px; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; font-size:14px; }
+        .toolbar select { padding:8px 12px; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; font-size:14px; }
+        .toolbar button { padding:8px 14px; border-radius:6px; font-size:13px; cursor:pointer; }
+        .status-btn { padding:4px 10px; border-radius:4px; border:1px solid #475569; background:#1e293b; color:#94a3b8; font-size:12px; cursor:pointer; }
+        .status-btn:hover { border-color:#3b82f6; color:#3b82f6; }
+        .status-resolved { color:#22c55e !important; border-color:#22c55e !important; }
+    </style>
 </head>
 
 <body>
@@ -23,87 +31,162 @@
 
     <div class="dashboard">
 
+        <!-- Summary stat tiles -->
         <div class="full-width events-group">
             <div class="event-box">
                 <p>Open Incidents</p>
-                <h3>42</h3>
+                <h3 id="incOpen">—</h3>
             </div>
             <div class="event-box">
                 <p>Critical</p>
-                <h3 class="text-red">5</h3>
+                <h3 class="text-red" id="incCritical">—</h3>
             </div>
             <div class="event-box">
-                <p>In Progress</p>
-                <h3 class="text-orange">12</h3>
+                <p>Warnings</p>
+                <h3 class="text-orange" id="incWarnings">—</h3>
             </div>
             <div class="event-box">
-                <p>Resolved</p>
-                <h3 class="text-green">8</h3>
+                <p>Total Events</p>
+                <h3 id="incTotal">—</h3>
             </div>
         </div>
 
+        <!-- Incidents table -->
         <div class="card full-width">
             <h2>All Incidents</h2>
 
-            <table>
+            <!-- Feature 1: Search & Filter toolbar + Feature 2: Export -->
+            <div class="toolbar">
+                <input type="text" id="searchInput" placeholder="🔍  Search incidents…">
+                <select id="filterSev">
+                    <option value="all">All Severities</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                </select>
+                <button class="btn-outline" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+
+            <table id="incTable">
+                <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>#</th>
                     <th>Severity</th>
-                    <th>Time</th>
-                    <th>Source</th>
+                    <th>Type</th>
                     <th>Description</th>
                     <th>Status</th>
-                    <th>Assignee</th>
                     <th>Action</th>
                 </tr>
+                </thead>
+                <tbody id="incBody">
                 <tr>
-                    <td>#INC-204</td>
-                    <td class="text-red">Critical</td>
-                    <td>16:43:32</td>
-                    <td>192.168.1.20</td>
-                    <td>Multiple failed login attempts</td>
-                    <td class="text-orange">Investigating</td>
-                    <td>Sarah J.</td>
-                    <td><button class="btn-outline">View</button></td>
+                    <td colspan="6" style="color:#64748b;">
+                        No log uploaded yet. <a href="upload.html">Upload a log file</a> to populate incidents.
+                    </td>
                 </tr>
-                <tr>
-                    <td>#INC-203</td>
-                    <td class="text-orange">Medium</td>
-                    <td>15:12:05</td>
-                    <td>10.0.0.17</td>
-                    <td>Suspicious outbound traffic</td>
-                    <td class="text-green">New</td>
-                    <td>-</td>
-                    <td><button class="btn-outline">View</button></td>
-                </tr>
-                <tr>
-                    <td>#INC-202</td>
-                    <td class="text-red">High</td>
-                    <td>14:55:21</td>
-                    <td>203.0.113.42</td>
-                    <td>New admin account created</td>
-                    <td>Resolved</td>
-                    <td>Mike R.</td>
-                    <td><button class="btn-outline">View</button></td>
-                </tr>
-                <tr>
-                    <td>#INC-201</td>
-                    <td class="text-green">Low</td>
-                    <td>13:20:10</td>
-                    <td>192.168.1.50</td>
-                    <td>Policy violation</td>
-                    <td>Closed</td>
-                    <td>System</td>
-                    <td><button class="btn-outline">View</button></td>
-                </tr>
+                </tbody>
             </table>
-
-
         </div>
 
     </div>
 
-    </main>
+    <script>
+        let allIncidents = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const incidentsRaw = localStorage.getItem('incidents');
+            const highSeverity = localStorage.getItem('highSeverity');
+            const alerts       = localStorage.getItem('alerts');
+            const totalEvents  = localStorage.getItem('totalEvents');
+
+            if (highSeverity !== null) document.getElementById('incCritical').textContent = highSeverity;
+            if (alerts       !== null) document.getElementById('incWarnings').textContent  = alerts;
+            if (totalEvents  !== null) document.getElementById('incTotal').textContent    = Number(totalEvents).toLocaleString();
+
+            if (!incidentsRaw) return;
+
+            allIncidents = JSON.parse(incidentsRaw).map((inc, idx) => ({
+                ...inc,
+                id: idx + 1,
+                status: 'Investigating'
+            }));
+
+            document.getElementById('incOpen').textContent = allIncidents.length;
+            renderTable(allIncidents);
+
+            // Feature 1: live search + filter
+            document.getElementById('searchInput').addEventListener('input', applyFilters);
+            document.getElementById('filterSev').addEventListener('change', applyFilters);
+        });
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const sev   = document.getElementById('filterSev').value;
+            const filtered = allIncidents.filter(inc => {
+                const matchText = inc.line.toLowerCase().includes(query);
+                const matchSev  = sev === 'all' || inc.severity === sev;
+                return matchText && matchSev;
+            });
+            renderTable(filtered);
+        }
+
+        function renderTable(incidents) {
+            const tbody = document.getElementById('incBody');
+            tbody.innerHTML = '';
+
+            if (incidents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">No matching incidents found.</td></tr>';
+                return;
+            }
+
+            incidents.forEach(inc => {
+                const sevCls = inc.severity === 'High' ? 'text-red' : 'text-orange';
+                const desc = inc.line.length > 90 ? inc.line.substring(0, 90) + '…' : inc.line;
+                const statusCls = inc.status === 'Resolved' ? 'status-resolved' : '';
+                const tr = document.createElement('tr');
+                tr.id = 'row-' + inc.id;
+                tr.innerHTML = `
+                    <td>#INC-${String(inc.id).padStart(3, '0')}</td>
+                    <td class="${sevCls}">${inc.severity}</td>
+                    <td>${inc.type}</td>
+                    <td>${desc}</td>
+                    <td id="status-${inc.id}" style="${inc.status === 'Resolved' ? 'color:#22c55e;' : ''}">${inc.status}</td>
+                    <td><button class="status-btn ${statusCls}" onclick="toggleStatus(${inc.id})">
+                        ${inc.status === 'Resolved' ? 'Reopen' : 'Resolve'}
+                    </button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Feature 7: Status toggle
+        function toggleStatus(id) {
+            const inc = allIncidents.find(i => i.id === id);
+            if (!inc) return;
+            inc.status = inc.status === 'Resolved' ? 'Investigating' : 'Resolved';
+            applyFilters();
+        }
+
+        // Feature 2: Export CSV
+        function exportCSV() {
+            if (allIncidents.length === 0) { alert('No incidents to export.'); return; }
+            const rows = [['ID','Severity','Type','Description','Status']];
+            allIncidents.forEach(inc => {
+                rows.push([
+                    '#INC-' + String(inc.id).padStart(3,'0'),
+                    inc.severity,
+                    inc.type,
+                    '"' + inc.line.replace(/"/g, '""') + '"',
+                    inc.status
+                ]);
+            });
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'incidents_report.csv';
+            a.click();
+        }
+    </script>
+
 </body>
 
 </html>

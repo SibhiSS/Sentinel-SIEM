@@ -2,9 +2,9 @@
 <html>
 
 <head>
-    <title>Sentinel SIEM</title>
+    <title>Sentinel SIEM - Dashboard</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com">
+
 </head>
 
 <body>
@@ -21,34 +21,38 @@
 
     <div class="dashboard">
 
+        <!-- Upload shortcut card -->
         <div class="card-upload card">
             <h2>Upload Log</h2>
-            <div class="upload-area">
+            <div class="upload-area" id="dashDropZone">
                 <p>Drag files here</p>
                 <br>
-                <button class="btn-outline">Browse</button>
+                <input type="file" id="dashFileInput" accept=".log,.txt,.csv" style="display:none;">
+                <button class="btn-outline" id="dashBrowseBtn">Browse</button>
             </div>
-            <button class="btn-blue">Upload File</button>
+            <p id="dashFileName" style="color:#3b82f6; font-weight:bold; min-height:18px; margin:6px 0;"></p>
+            <button class="btn-blue" id="dashUploadBtn">Upload File</button>
         </div>
 
+        <!-- Metric tiles -->
         <div class="events-group">
             <div class="event-box">
                 <p>Total Events</p>
-                <h3>12,543</h3>
+                <h3 id="dashTotalEvents">—</h3>
             </div>
             <div class="event-box">
                 <p>High Severity</p>
-                <h3 class="text-red">142</h3>
+                <h3 class="text-red" id="dashHighSeverity">—</h3>
             </div>
             <div class="event-box">
                 <p>Alerts</p>
-                <h3 class="text-orange">24</h3>
+                <h3 class="text-orange" id="dashAlerts">—</h3>
             </div>
         </div>
 
         <div class="card wide">
-            <h2>Event Trend</h2>
-            <div class="chart-container">
+            <h2>Event Trend <span id="trendLabel" style="font-size:13px; color:#64748b; font-weight:normal;"></span></h2>
+            <div class="chart-container" id="trendChart">
                 <div class="chart-bar" style="height: 40%"></div>
                 <div class="chart-bar" style="height: 70%"></div>
                 <div class="chart-bar" style="height: 50%"></div>
@@ -78,57 +82,206 @@
             </ul>
         </div>
 
-        
+        <!-- Detected Alerts -->
         <div class="card wide">
             <h2>Detected Alerts</h2>
-            <ul class="simple-list">
-                <li>
-                    <span>13:34:32 - Failed login</span>
-                    <span class="text-red">High</span>
-                </li>
-                <li>
-                    <span>14:55:21 - Suspicious traffic</span>
-                    <span class="text-orange">Medium</span>
-                </li>
-                <li>
-                    <span>15:12:05 - New admin user</span>
-                    <span class="text-red">High</span>
-                </li>
+            <ul class="simple-list" id="dashAlertsList">
+                <li><span style="color:#64748b;">No log uploaded yet. <a href="upload.html">Upload a log</a> to see alerts.</span></li>
             </ul>
         </div>
 
-        <!-- Recent Logs Table -->
+        <!-- Recent Log Entries -->
         <div class="card full-width">
             <h2>Recent Log Entries</h2>
-            <table>
+            <table id="dashLogTable">
+                <thead>
                 <tr>
-                    <th>Time</th>
-                    <th>Source IP</th>
-                    <th>Event</th>
+                    <th>Line</th>
+                    <th>Entry</th>
                     <th>Severity</th>
                 </tr>
-                <tr>
-                    <td>16:43:32</td>
-                    <td>192.168.1.20</td>
-                    <td>Failed password</td>
-                    <td class="text-red">High</td>
+                </thead>
+                <tbody id="dashLogBody">
+                <tr id="dashLogPlaceholder">
+                    <td colspan="3" style="color:#64748b;">No log uploaded yet.</td>
                 </tr>
-                <tr>
-                    <td>16:44:12</td>
-                    <td>10.0.0.17</td>
-                    <td>Connection reset</td>
-                    <td class="text-orange">Medium</td>
-                </tr>
-                <tr>
-                    <td>16:45:01</td>
-                    <td>203.0.113.11</td>
-                    <td>Invalid user</td>
-                    <td class="text-red">High</td>
-                </tr>
+                </tbody>
             </table>
         </div>
 
     </div>
+
+    <script>
+        // ---------- Upload card: full analysis in-place ----------
+        const dashDropZone  = document.getElementById('dashDropZone');
+        const dashFileInput = document.getElementById('dashFileInput');
+        const dashBrowseBtn = document.getElementById('dashBrowseBtn');
+        const dashFileName  = document.getElementById('dashFileName');
+        const dashUploadBtn = document.getElementById('dashUploadBtn');
+        let dashFile = null;
+
+        dashBrowseBtn.addEventListener('click', () => dashFileInput.click());
+        dashFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) { dashFile = e.target.files[0]; dashFileName.textContent = '📄 ' + dashFile.name; }
+        });
+        dashDropZone.addEventListener('dragover', (e) => { e.preventDefault(); dashDropZone.style.borderColor='#3b82f6'; });
+        dashDropZone.addEventListener('dragleave', () => { dashDropZone.style.borderColor=''; });
+        dashDropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dashDropZone.style.borderColor='';
+            if (e.dataTransfer.files.length > 0) { dashFile = e.dataTransfer.files[0]; dashFileName.textContent = '📄 ' + dashFile.name; }
+        });
+
+        dashUploadBtn.addEventListener('click', () => {
+            if (!dashFile) { alert('Please select a file first.'); return; }
+            const allowed = ['.log', '.txt', '.csv'];
+            const ext = dashFile.name.substring(dashFile.name.lastIndexOf('.')).toLowerCase();
+            if (!allowed.includes(ext)) { alert('Please upload a .log, .txt, or .csv file.'); return; }
+
+            dashUploadBtn.textContent = 'Analysing…';
+            dashUploadBtn.disabled = true;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result;
+                const lines = content.split(/\r?\n/);
+                let errorCount = 0, warningCount = 0;
+                const incidents = [];
+
+                lines.forEach(raw => {
+                    const lower = raw.toLowerCase();
+                    const isError = lower.includes('error') || lower.includes('fail') || lower.includes('critical');
+                    const isWarn  = lower.includes('warn')  || lower.includes('alert');
+                    if (isError) { errorCount++; incidents.push({ line: raw, severity: 'High', type: 'Error' }); }
+                    else if (isWarn) { warningCount++; incidents.push({ line: raw, severity: 'Medium', type: 'Warning' }); }
+                });
+
+                // Count categories
+                const cats = { Authentication: 0, Network: 0, System: 0, Malware: 0 };
+                lines.forEach(raw => {
+                    const l = raw.toLowerCase();
+                    if (l.includes('login') || l.includes('password') || l.includes('auth') || l.includes('ldap') || l.includes('user') || l.includes('account')) cats.Authentication++;
+                    if (l.includes('traffic') || l.includes('connection') || l.includes('network') || l.includes('port') || l.includes('firewall') || l.includes('vpn') || l.includes('switch')) cats.Network++;
+                    if (l.includes('disk') || l.includes('memory') || l.includes('cpu') || l.includes('backup') || l.includes('patch') || l.includes('raid') || l.includes('reboot')) cats.System++;
+                    if (l.includes('malware') || l.includes('virus') || l.includes('trojan') || l.includes('quarantine') || l.includes('threat') || l.includes('signature')) cats.Malware++;
+                });
+
+                localStorage.setItem('totalEvents',   lines.length);
+                localStorage.setItem('highSeverity',  errorCount);
+                localStorage.setItem('alerts',         warningCount);
+                localStorage.setItem('logFileName',    dashFile.name);
+                localStorage.setItem('logUploadTime',  new Date().toLocaleString());
+                localStorage.setItem('incidents',      JSON.stringify(incidents));
+                localStorage.setItem('logLines',       JSON.stringify(lines.slice(0, 50)));
+                localStorage.setItem('allLogLines',    JSON.stringify(lines));
+                localStorage.setItem('categories',     JSON.stringify(cats));
+
+                dashUploadBtn.textContent = '✔ Uploaded';
+                dashUploadBtn.disabled = false;
+                dashFileName.textContent = '';
+                dashFile = null;
+                updateUI();
+            };
+            reader.onerror = () => { alert('Failed to read file.'); dashUploadBtn.textContent='Upload File'; dashUploadBtn.disabled=false; };
+            reader.readAsText(dashFile);
+        });
+
+        // ---------- Dynamic Event Trend from log data ----------
+        function buildEventTrend(allLines) {
+            // Bucket events into 5-minute intervals
+            const buckets = {};
+            allLines.forEach(line => {
+                const match = line.match(/(\d{2}):(\d{2}):\d{2}/);
+                if (match) {
+                    const hour = match[1];
+                    const min  = String(Math.floor(parseInt(match[2]) / 5) * 5).padStart(2, '0');
+                    const key  = hour + ':' + min;
+                    buckets[key] = (buckets[key] || 0) + 1;
+                }
+            });
+            const keys = Object.keys(buckets).sort();
+            if (keys.length === 0) return;
+
+            const counts   = keys.map(k => buckets[k]);
+            const maxCount = Math.max(...counts);
+
+            const container = document.getElementById('trendChart');
+            container.innerHTML = '';
+            keys.forEach((key, i) => {
+                const pct = Math.max(8, Math.round((counts[i] / maxCount) * 100));
+                const bar = document.createElement('div');
+                bar.className   = 'chart-bar';
+                bar.style.height = pct + '%';
+                bar.title = key + ' — ' + counts[i] + ' events';
+                container.appendChild(bar);
+            });
+            document.getElementById('trendLabel').textContent = '(5-min intervals)';
+        }
+
+        // ---------- Populate UI from localStorage ----------
+        function updateUI() {
+            const totalEvents  = localStorage.getItem('totalEvents');
+            const highSeverity = localStorage.getItem('highSeverity');
+            const alerts       = localStorage.getItem('alerts');
+            const incidentsRaw = localStorage.getItem('incidents');
+            const logLinesRaw  = localStorage.getItem('logLines');
+            const allLinesRaw  = localStorage.getItem('allLogLines');
+
+            if (totalEvents  !== null) document.getElementById('dashTotalEvents').textContent  = Number(totalEvents).toLocaleString();
+            if (highSeverity !== null) document.getElementById('dashHighSeverity').textContent = highSeverity;
+            if (alerts       !== null) document.getElementById('dashAlerts').textContent       = alerts;
+
+            // Event Trend
+            if (allLinesRaw) buildEventTrend(JSON.parse(allLinesRaw));
+
+            // Top Categories
+            const catsRaw = localStorage.getItem('categories');
+            if (catsRaw) {
+                const cats = JSON.parse(catsRaw);
+                const total = Object.values(cats).reduce((a, b) => a + b, 0) || 1;
+                const list = document.querySelector('.card .simple-list');
+                if (list) {
+                    list.innerHTML = Object.entries(cats)
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([name, count]) => `<li>${name} <span>${Math.round((count / total) * 100)}%</span></li>`)
+                        .join('');
+                }
+            }
+
+            // Detected Alerts list
+            if (incidentsRaw) {
+                const incidents = JSON.parse(incidentsRaw);
+                const list = document.getElementById('dashAlertsList');
+                list.innerHTML = '';
+                if (incidents.length === 0) {
+                    list.innerHTML = '<li><span style="color:#22c55e;">No errors or warnings detected.</span></li>';
+                } else {
+                    incidents.slice(0, 8).forEach(inc => {
+                        const cls = inc.severity === 'High' ? 'text-red' : 'text-orange';
+                        const snippet = inc.line.length > 70 ? inc.line.substring(0, 70) + '…' : inc.line;
+                        list.innerHTML += `<li><span>${snippet}</span><span class="${cls}">${inc.severity}</span></li>`;
+                    });
+                }
+            }
+
+            // Recent Log Entries table
+            if (logLinesRaw) {
+                const lines = JSON.parse(logLinesRaw);
+                const tbody = document.getElementById('dashLogBody');
+                tbody.innerHTML = '';   // wipes placeholder and any old rows, header is safe in <thead>
+                lines.forEach((line, idx) => {
+                    if (!line.trim()) return;
+                    const lower = line.toLowerCase();
+                    let sev = 'Info', cls = '';
+                    if (lower.includes('error') || lower.includes('fail') || lower.includes('critical')) { sev = 'High'; cls = 'text-red'; }
+                    else if (lower.includes('warn') || lower.includes('alert')) { sev = 'Medium'; cls = 'text-orange'; }
+                    const truncated = line.length > 80 ? line.substring(0, 80) + '…' : line;
+                    tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${truncated}</td><td class="${cls}">${sev}</td></tr>`;
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', updateUI);
+    </script>
 
 </body>
 

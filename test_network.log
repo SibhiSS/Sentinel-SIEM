@@ -1,0 +1,19 @@
+2026-03-31 08:00:00 INFO  Network monitoring service online.
+2026-03-31 08:01:20 INFO  VPN tunnel to HQ established. Latency: 12ms.
+2026-03-31 08:03:45 WARN  Packet loss detected on WAN interface eth0 (8%).
+2026-03-31 08:04:00 INFO  Traffic rerouted to backup ISP link.
+2026-03-31 08:05:30 ERROR Firewall rule FW-220 blocking legitimate traffic on port 443.
+2026-03-31 08:05:45 INFO  Firewall rule FW-220 updated by netadmin.
+2026-03-31 08:07:00 INFO  BGP session with upstream AS64512 established.
+2026-03-31 08:10:12 WARN  Alert: DDoS pattern detected from 185.220.101.0/24. Traffic: 4.2 Gbps.
+2026-03-31 08:10:20 INFO  DDoS mitigation activated. Scrubbing center engaged.
+2026-03-31 08:12:00 ERROR Connection reset flood from 185.220.101.50. 1,200 connections/sec.
+2026-03-31 08:12:10 INFO  Rate limiting applied on 185.220.101.0/24.
+2026-03-31 08:15:00 INFO  DDoS attack subsided. Normal traffic restored.
+2026-03-31 08:18:00 WARN  Switch SW-01 port GigE0/1 flapping detected.
+2026-03-31 08:18:30 INFO  Port GigE0/1 stabilized after cable reseating.
+2026-03-31 08:20:00 INFO  Network throughput normal. Monitoring resumed.
+2026-03-31 08:25:10 ERROR DNS resolution failure for internal host sentinel-db.internal.
+2026-03-31 08:25:20 WARN  DNS fallback triggered. Using secondary DNS 192.168.1.2.
+2026-03-31 08:26:00 INFO  Primary DNS server 192.168.1.1 restored.
+2026-03-31 08:30:00 INFO  Network health check passed. All connections stable.

@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Logs - Sentinel SIEM</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com">
 </head>
 
 <body>
@@ -23,22 +22,181 @@
 
     <div class="dashboard">
 
-        <div class="card card-upload full-width" style="max-width: 600px; margin: 0 auto; grid-column: span 3;">
-            <h2>Upload Log</h2>
-            <div class="upload-area">
-                <p>Drag & Drop files</p>
-                <div style="margin: 20px 0;">Or</div>
-                <button class="btn-outline">Browse Computer</button>
+        <div class="card card-upload full-width" style="max-width: 640px; margin: 0 auto; grid-column: span 3;">
+            <h2>Upload Log File</h2>
+
+            <!-- Drop Zone -->
+            <div class="upload-area" id="dropZone">
+                <p>Drag &amp; Drop your log file here</p>
+                <div style="margin: 16px 0; color: #64748b;">— or —</div>
+                <input type="file" id="logFile" accept=".log,.txt,.csv" style="display: none;">
+                <button class="btn-outline" id="browseBtn">Browse Computer</button>
             </div>
 
-            <p style="text-align: center; color: #94A3B8; margin-bottom: 20px;">.log, .txt, .csv</p>
+            <p style="text-align: center; color: #64748b; margin: 8px 0 4px;">Accepted formats: <strong>.log &nbsp;.txt &nbsp;.csv</strong></p>
+            <p id="fileNameDisplay" style="text-align: center; color: #3b82f6; font-weight: bold; min-height: 22px;"></p>
 
-            <div style="text-align: right;">
-                <button class="btn-blue">Start Analysis</button>
+            <div style="text-align: right; margin-top: 12px;">
+                <button class="btn-blue" id="startBtn">Start Analysis</button>
+            </div>
+
+            <!-- Results Panel -->
+            <div id="resultsArea" style="display: none; margin-top: 20px; background: #1e293b; padding: 16px; border-radius: 8px;">
+                <h3 style="margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 10px;">📊 Analysis Results</h3>
+                <p><strong>File Name:</strong> <span id="resFileName"></span></p>
+                <p><strong>Format:</strong> <span id="resFormat"></span></p>
+                <p><strong>File Size:</strong> <span id="resSize"></span> bytes</p>
+                <p><strong>Total Lines:</strong> <span id="resLines"></span></p>
+                <p><strong>Errors / High Severity:</strong> <span id="resErrors" style="color: #ef4444; font-weight: bold;"></span></p>
+                <p><strong>Warnings / Alerts:</strong> <span id="resWarnings" style="color: #f59e0b; font-weight: bold;"></span></p>
+                <p style="color: #22c55e; margin-top: 12px;">✔ Dashboard and Incidents page have been updated.</p>
+                <div style="text-align: right;">
+                    <a href="dash.html" class="btn-blue" style="display: inline-block; text-decoration: none; padding: 8px 16px;">Go to Dashboard →</a>
+                </div>
             </div>
         </div>
 
     </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('logFile');
+        const browseBtn = document.getElementById('browseBtn');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const resultsArea = document.getElementById('resultsArea');
+
+        let selectedFile = null;
+
+        // Browse button opens file picker
+        browseBtn.addEventListener('click', () => fileInput.click());
+
+        // File selected via picker
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                fileNameDisplay.textContent = '📄 ' + selectedFile.name;
+                resultsArea.style.display = 'none';
+            }
+        });
+
+        // Drag over highlight
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#3b82f6';
+            dropZone.style.background = 'rgba(59,130,246,0.1)';
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.borderColor = '';
+            dropZone.style.background = '';
+        });
+
+        // Drop handler
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '';
+            dropZone.style.background = '';
+            if (e.dataTransfer.files.length > 0) {
+                selectedFile = e.dataTransfer.files[0];
+                fileNameDisplay.textContent = '📄 ' + selectedFile.name;
+                resultsArea.style.display = 'none';
+            }
+        });
+
+        // Analyse button
+        startBtn.addEventListener('click', () => {
+            if (!selectedFile) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            const allowed = ['.log', '.txt', '.csv'];
+            const fileName = selectedFile.name;
+            const ext = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
+
+            if (!allowed.includes(ext)) {
+                alert('Invalid format. Please upload a .log, .txt, or .csv file.');
+                return;
+            }
+
+            startBtn.textContent = 'Analysing…';
+            startBtn.disabled = true;
+
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                try {
+                    const content = e.target.result;
+                    const lines = content.split(/\r?\n/);
+
+                    let errorCount = 0;
+                    let warningCount = 0;
+                    const incidents = [];
+
+                    for (let i = 0; i < lines.length; i++) {
+                        const raw = lines[i];
+                        const lower = raw.toLowerCase();
+
+                        const isError = lower.includes('error') || lower.includes('fail') || lower.includes('critical');
+                        const isWarn  = lower.includes('warn')  || lower.includes('alert');
+
+                        if (isError) {
+                            errorCount++;
+                            incidents.push({ line: raw, severity: 'High', type: 'Error' });
+                        } else if (isWarn) {
+                            warningCount++;
+                            incidents.push({ line: raw, severity: 'Medium', type: 'Warning' });
+                        }
+                    }
+
+                    // Show results
+                    document.getElementById('resFileName').textContent = fileName;
+                    document.getElementById('resFormat').textContent   = ext;
+                    document.getElementById('resSize').textContent     = selectedFile.size.toLocaleString();
+                    document.getElementById('resLines').textContent    = lines.length;
+                    document.getElementById('resErrors').textContent   = errorCount;
+                    document.getElementById('resWarnings').textContent = warningCount;
+                    resultsArea.style.display = 'block';
+
+                    // Persist to localStorage so other pages can read it
+                    const cats = { Authentication: 0, Network: 0, System: 0, Malware: 0 };
+                    lines.forEach(raw => {
+                        const l = raw.toLowerCase();
+                        if (l.includes('login') || l.includes('password') || l.includes('auth') || l.includes('ldap') || l.includes('user') || l.includes('account')) cats.Authentication++;
+                        if (l.includes('traffic') || l.includes('connection') || l.includes('network') || l.includes('port') || l.includes('firewall') || l.includes('vpn') || l.includes('switch')) cats.Network++;
+                        if (l.includes('disk') || l.includes('memory') || l.includes('cpu') || l.includes('backup') || l.includes('patch') || l.includes('raid') || l.includes('reboot')) cats.System++;
+                        if (l.includes('malware') || l.includes('virus') || l.includes('trojan') || l.includes('quarantine') || l.includes('threat') || l.includes('signature')) cats.Malware++;
+                    });
+
+                    localStorage.setItem('totalEvents',    lines.length);
+                    localStorage.setItem('highSeverity',   errorCount);
+                    localStorage.setItem('alerts',         warningCount);
+                    localStorage.setItem('logFileName',    fileName);
+                    localStorage.setItem('logUploadTime',  new Date().toLocaleString());
+                    localStorage.setItem('incidents',      JSON.stringify(incidents));
+                    localStorage.setItem('logLines',       JSON.stringify(lines.slice(0, 50)));
+                    localStorage.setItem('allLogLines',    JSON.stringify(lines));
+                    localStorage.setItem('categories',     JSON.stringify(cats));
+                } catch (err) {
+                    console.error(err);
+                    alert('An error occurred while reading the file.');
+                } finally {
+                    startBtn.textContent = 'Start Analysis';
+                    startBtn.disabled = false;
+                }
+            };
+
+            reader.onerror = () => {
+                alert('Could not read the file.');
+                startBtn.textContent = 'Start Analysis';
+                startBtn.disabled = false;
+            };
+
+            reader.readAsText(selectedFile);
+        });
+    </script>
+
 </body>
 
 </html>

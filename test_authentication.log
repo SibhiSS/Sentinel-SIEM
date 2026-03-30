@@ -1,0 +1,20 @@
+2026-03-31 06:00:01 INFO  Authentication service started.
+2026-03-31 06:01:10 INFO  User alice logged in from 192.168.10.5.
+2026-03-31 06:02:44 WARN  Password expiry warning for user bob. Expires in 3 days.
+2026-03-31 06:03:11 INFO  User bob changed password successfully.
+2026-03-31 06:04:00 ERROR Failed login attempt for user alice from 198.51.100.20.
+2026-03-31 06:04:05 ERROR Failed login attempt for user alice from 198.51.100.20.
+2026-03-31 06:04:10 ERROR Failed login attempt for user alice from 198.51.100.20.
+2026-03-31 06:04:15 WARN  Account lockout triggered for user alice after 3 failed attempts.
+2026-03-31 06:05:00 INFO  User alice account unlocked by admin.
+2026-03-31 06:06:30 INFO  User charlie logged in from 10.0.1.8.
+2026-03-31 06:07:00 INFO  LDAP directory sync completed. 214 users updated.
+2026-03-31 06:08:20 ERROR LDAP bind failure: invalid credentials for svc-sync account.
+2026-03-31 06:08:25 WARN  LDAP sync paused. Retrying in 60 seconds.
+2026-03-31 06:09:30 INFO  LDAP sync resumed successfully.
+2026-03-31 06:10:01 INFO  MFA challenge sent to user charlie.
+2026-03-31 06:10:15 INFO  MFA verification passed for user charlie.
+2026-03-31 06:12:00 INFO  New user account 'diana' created by admin.
+2026-03-31 06:13:45 WARN  User diana attempted access to restricted resource /reports/financial.
+2026-03-31 06:14:00 ERROR Authorization denied: diana lacks read permission on /reports/financial.
+2026-03-31 06:15:00 INFO  Permission granted to diana for /reports/financial by admin.
