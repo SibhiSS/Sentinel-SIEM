@@ -17,6 +17,7 @@
         <a class="navitem" href="dash.html">Dashboard</a>
         <a class="navitem" href="incidents.html">Incidents</a>
         <a class="navitem active" href="#">Upload</a>
+        <a class="navitem" href="history.html">History</a>
         <a class="navitem" href="index.html">Log Out</a>
     </nav>
 
@@ -178,6 +179,22 @@
                     localStorage.setItem('logLines',       JSON.stringify(lines.slice(0, 50)));
                     localStorage.setItem('allLogLines',    JSON.stringify(lines));
                     localStorage.setItem('categories',     JSON.stringify(cats));
+
+                    // Save to backend DB
+                    const logPayload = {
+                        fileName,
+                        totalEvents: lines.length,
+                        highSeverity: errorCount,
+                        alerts: warningCount,
+                        categories: cats,
+                        incidents,
+                        logLines: lines.slice(0, 50)
+                    };
+                    fetch('http://localhost:3000/api/logs', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(logPayload)
+                    }).catch(err => console.warn('Could not save to MongoDB:', err));
                 } catch (err) {
                     console.error(err);
                     alert('An error occurred while reading the file.');

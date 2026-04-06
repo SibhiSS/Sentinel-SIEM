@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log History - Sentinel SIEM</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .history-table th, .history-table td { padding: 12px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="navlogo" href="dash.html">
+            <img src="Sentinel Logo oonly.png" alt="Sentinel SIEM" width="100" height="30">
+        </a>
+        <a class="navitem" href="dash.html">Dashboard</a>
+        <a class="navitem" href="incidents.html">Incidents</a>
+        <a class="navitem" href="upload.html">Upload</a>
+        <a class="navitem active" href="history.html">History</a>
+        <a class="navitem" href="index.html">Log Out</a>
+    </nav>
+
+    <div class="dashboard">
+        <div class="card full-width">
+            <h2>Previous Logs (MongoDB)</h2>
+            <p style="color: #94A3B8; margin-bottom: 20px;">Fetching logs previously successfully uploaded to the backend...</p>
+            
+            <table id="historyTable" class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>File Name</th>
+                        <th>Total Events</th>
+                        <th>High Severity</th>
+                        <th>Alerts</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #64748b;">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function fetchHistory() {
+            try {
+                const res = await fetch('http://localhost:3000/api/logs');
+                const data = await res.json();
+                
+                const tbody = document.getElementById('historyBody');
+                tbody.innerHTML = '';
+                
+                if (data.success && data.logs.length > 0) {
+                    data.logs.forEach(log => {
+                        const tr = document.createElement('tr');
+                        const dateStr = new Date(log.uploadTime).toLocaleString();
+                        
+                        tr.innerHTML = `
+                            <td>${dateStr}</td>
+                            <td>${log.fileName}</td>
+                            <td>${log.totalEvents}</td>
+                            <td style="color:#ef4444">${log.highSeverity}</td>
+                            <td style="color:#f59e0b">${log.alerts}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #64748b;">No log history found in database.</td></tr>';
+                }
+            } catch (err) {
+                document.getElementById('historyBody').innerHTML = '<tr><td colspan="5" style="text-align: center; color: #ef4444;">Error connecting to the backend server.</td></tr>';
+                console.error(err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchHistory);
+    </script>
+</body>
+</html>

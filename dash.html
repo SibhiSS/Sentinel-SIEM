@@ -13,9 +13,10 @@
         <a class="navlogo" href="#">
             <img src="Sentinel Logo oonly.png" alt="Sentinel">
         </a>
-        <a class="navitem active" href="#">Dashboard</a>
+        <a class="navitem active" href="dash.html">Dashboard</a>
         <a class="navitem" href="incidents.html">Incidents</a>
         <a class="navitem" href="upload.html">Upload</a>
+        <a class="navitem" href="history.html">History</a>
         <a class="navitem" href="index.html">Log Out</a>
     </nav>
 
@@ -174,6 +175,22 @@
                 localStorage.setItem('logLines',       JSON.stringify(lines.slice(0, 50)));
                 localStorage.setItem('allLogLines',    JSON.stringify(lines));
                 localStorage.setItem('categories',     JSON.stringify(cats));
+
+                // Save to backend DB
+                const logPayload = {
+                    fileName: dashFile.name,
+                    totalEvents: lines.length,
+                    highSeverity: errorCount,
+                    alerts: warningCount,
+                    categories: cats,
+                    incidents,
+                    logLines: lines.slice(0, 50)
+                };
+                fetch('http://localhost:3000/api/logs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(logPayload)
+                }).catch(err => console.warn('Could not save to MongoDB:', err));
 
                 dashUploadBtn.textContent = '✔ Uploaded';
                 dashUploadBtn.disabled = false;
