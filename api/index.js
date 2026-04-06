@@ -7,7 +7,8 @@ const { OAuth2Client } = require('google-auth-library');
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
-app.use(express.static(__dirname));
+const path = require('path');
+app.use(express.static(path.join(__dirname, '..')));
 
 // MongoDB Connection
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/sentinel_siem';
