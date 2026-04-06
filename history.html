@@ -49,7 +49,7 @@
     <script>
         async function fetchHistory() {
             try {
-                const res = await fetch('http://localhost:3000/api/logs');
+                const res = await fetch('/api/logs');
                 const data = await res.json();
                 
                 const tbody = document.getElementById('historyBody');

@@ -7,6 +7,7 @@
     <title>Login - Sentinel SIEM</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body style="display: flex; justify-content: center; align-items: center; min-height: 100vh;">
@@ -16,6 +17,16 @@
             <img src="Sentinel Logo oonly.png" alt="Sentinel" style="width: 100px; margin-bottom: 20px;">
             <h2>Login</h2>
         </div>
+
+        <div id="g_id_onload" data-client_id="107339214459-qcm16bsbqj2m56q1ran6mbgvu1mb9fke.apps.googleusercontent.com"
+            data-context="signin" data-ux_mode="popup" data-callback="handleGoogleLogin" data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
+            data-text="signin_with" data-size="large" data-logo_alignment="left"
+            style="display: flex; justify-content: center; margin-bottom: 12px;">
+        </div>
+
+        <div style="color: #64748b; margin-bottom: 12px; font-size: 13px;">— OR —</div>
 
         <form action="dash.html">
             <div style="margin-bottom: 15px; text-align: left;">
@@ -35,23 +46,43 @@
     </div>
 
     <script>
+        async function handleGoogleLogin(response) {
+            try {
+                const res = await fetch('/api/google-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: response.credential })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.setItem('loggedIn', 'true');
+                    window.location.href = 'dash.html';
+                } else {
+                    alert('Google login failed: ' + data.message);
+                }
+            } catch (err) {
+                alert('Cannot connect to backend.');
+            }
+        }
+
         document.querySelector('form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.querySelectorAll('input')[0].value;
             const password = document.querySelectorAll('input')[1].value;
             const btn = document.querySelector('button');
-            
+
             btn.textContent = 'Signing in...';
             btn.disabled = true;
 
             try {
-                const res = await fetch('http://localhost:3000/api/login', {
+                const res = await fetch('/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
                 });
                 const data = await res.json();
-                
+
                 if (data.success) {
                     localStorage.setItem('loggedIn', 'true');
                     window.location.href = 'dash.html';
@@ -62,7 +93,7 @@
                 }
             } catch (err) {
                 alert('Cannot connect to backend. Is Node.js running? Falling back to dashboard for demo (remove in prod).');
-                window.location.href = 'dash.html'; 
+                window.location.href = 'dash.html';
             }
         });
 

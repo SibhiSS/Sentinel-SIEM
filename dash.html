@@ -186,7 +186,7 @@
                     incidents,
                     logLines: lines.slice(0, 50)
                 };
-                fetch('http://localhost:3000/api/logs', {
+                fetch('/api/logs', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(logPayload)
