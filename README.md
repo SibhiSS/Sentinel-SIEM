@@ -105,3 +105,6 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 
 ### REST API Endpoints
 
+
+#### POST /api/logs`nReceives a JSON payload containing the parsed log metrics, category breakdown, and raw incident arrays to be persisted in MongoDB.
+
