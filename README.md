@@ -94,3 +94,7 @@ This project is licensed under the ISC License.
 #### 1. Ingestion Engine
 Utilizes the browser's FileReader API for asynchronous file reading, allowing large text blocks to be parsed without blocking the main browser thread.
 
+
+#### 2. Local Parsing & Normalization
+Raw text is split line-by-line, timestamp formats are standardized, and unparseable rows are filtered out before applying detection rules.
+
