@@ -98,3 +98,7 @@ Utilizes the browser's FileReader API for asynchronous file reading, allowing la
 #### 2. Local Parsing & Normalization
 Raw text is split line-by-line, timestamp formats are standardized, and unparseable rows are filtered out before applying detection rules.
 
+
+#### 3. Alert Generation & Deduplication
+Matches log signatures against predefined risk keywords. Generates high or medium alerts and prevents duplicate incidents for rapid identical occurrences.
+
