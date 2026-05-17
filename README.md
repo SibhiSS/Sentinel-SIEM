@@ -111,3 +111,6 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 
 #### GET /api/logs & GET /api/logs/:id`nRetrieves historical log aggregates and specific detailed metrics for a given log upload, driving the historical dashboard visualizations.
 
+
+#### POST /api/login`nStandard credential authentication for the default administrator account, validating user access against the database.
+
