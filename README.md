@@ -120,3 +120,7 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 
 ### Database Schema (MongoDB)
 
+
+#### User Schema
+Stores system administrators and OAuth-provisioned users, tracking their unique username identifiers and credential hashes.
+
