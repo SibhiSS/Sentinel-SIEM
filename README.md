@@ -117,3 +117,6 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 
 #### POST /api/google-login`nVerifies a Google OAuth ID token using the google-auth-library and provisions or authenticates the user transparently.
 
+
+### Database Schema (MongoDB)
+
