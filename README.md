@@ -102,3 +102,6 @@ Raw text is split line-by-line, timestamp formats are standardized, and unparsea
 #### 3. Alert Generation & Deduplication
 Matches log signatures against predefined risk keywords. Generates high or medium alerts and prevents duplicate incidents for rapid identical occurrences.
 
+
+### REST API Endpoints
+
