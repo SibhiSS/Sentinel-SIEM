@@ -1,203 +1,89 @@
-Sentinel SIEM (Frontend Log Analysis & Incident Visualization)
-Overview
+# Sentinel SIEM
 
-Sentinel SIEM is a browser-based log analysis and incident management system inspired by SIEM (Security Information and Event Management) architecture. It enables ingestion, parsing, rule-based detection, categorization, and visualization of log data entirely on the client side.
+Sentinel SIEM is a web-based log analysis and incident visualization platform. It provides rule-based detection, categorization, and tracking of log events, combining client-side file processing with a scalable backend for data persistence. 
 
-This project demonstrates core security analytics concepts using a lightweight, event-driven frontend architecture.
+This project demonstrates core security analytics concepts using an event-driven frontend architecture and a RESTful Node.js backend.
 
-Key Capabilities
-Log Ingestion
-Supports .log, .txt, .csv file formats
-Drag-and-drop and file picker interfaces
-Client-side file processing using the FileReader API
-Detection Engine
-Rule-based classification using keyword matching
-Severity levels:
-High: error, fail, critical
-Medium: warn, alert
-Categorization
+## Features
 
-Log entries are grouped into:
+- **Log Processing Pipeline**: Ingest and analyze `.log`, `.txt`, and `.csv` files directly in the browser using the FileReader API.
+- **Rule-Based Detection**: Classifies log lines based on keyword matching. High severity events (error, fail, critical) and medium severity events (warn, alert) are automatically flagged.
+- **Categorization Engine**: Groups log events into specific domains, including Authentication, Network, System, and Malware.
+- **Analytics Dashboard**: Provides time-series event trends, severity distributions, and summary metrics.
+- **Incident Management**: Tabular interface for tracking investigation status, filtering events, and exporting reports to CSV format.
+- **Authentication**: Supports standard credential-based login and Google OAuth integration.
+- **Data Persistence**: Stores processed metrics, log lines, and incident records in MongoDB via a Node.js API.
 
-Authentication
-Network
-System
-Malware
-Dashboard Analytics
-Total event count
-Severity distribution
-Alert count
-Time-series event trend (5-minute intervals)
-Incident Management
-Tabular incident view
-Real-time search and filtering
-Incident status lifecycle:
-Investigating
-Resolved
-CSV export for reporting
-Visualization
-Event trend chart
-Category distribution
-Recent log entries
-Alert summaries
-System Architecture
+## System Architecture
+
+The application is structured into a lightweight frontend client and an Express-based API server. 
+
+- **Frontend**: HTML5, CSS3, and vanilla JavaScript.
+- **Backend**: Node.js and Express.
+- **Database**: MongoDB (Mongoose).
+- **Authentication**: Google Auth Library.
+
+```mermaid
 flowchart TD
-    A[User Uploads Log File] --> B[FileReader API]
-    B --> C[Log Parsing]
-    C --> D[Detection Engine]
-    D --> E[Categorization Engine]
-    E --> F[localStorage Data Layer]
+    A["User Uploads Log File"] --> B["FileReader API"]
+    B --> C["Log Parsing"]
+    C --> D["Detection Engine"]
+    D --> E["Categorization Engine"]
+    E --> F["Client-Side Data Object"]
+    F --> K["Express REST API"]
+    K --> L[("MongoDB")]
+    F --> G["Dashboard View"]
+    F --> H["Incidents View"]
+```
 
-    F --> G[Dashboard View]
-    F --> H[Incidents View]
+### Processing Workflow
 
-    G --> I[Metrics and Visualization]
-    H --> J[Search Filter Export]
-What is this?
-Application Workflow
-sequenceDiagram
-    participant User
-    participant Upload
-    participant Storage
-    participant Dashboard
-    participant Incidents
+1. User authenticates via standard credentials or Google OAuth.
+2. Log file is uploaded and parsed entirely on the client side.
+3. Detection and categorization rules are applied locally to minimize server overhead.
+4. Processed metrics and incident data are transmitted to the REST API and stored in MongoDB.
+5. The dashboard and incident views fetch historical data from the API for visualization.
 
-    User->>Upload: Upload log file
-    Upload->>Upload: Parse and analyze logs
-    Upload->>Storage: Store processed data
+## Setup and Installation
 
-    User->>Dashboard: Open dashboard
-    Dashboard->>Storage: Fetch metrics
-    Dashboard->>User: Render analytics
+### Prerequisites
 
-    User->>Incidents: View incidents
-    Incidents->>Storage: Fetch incidents
-    Incidents->>User: Display and filter
-What is this?
-Component Structure
-index.html
-Login interface (static)
-Entry point into the system
-upload.html
-Core ingestion and processing module
-Performs:
-File parsing
-Detection
-Categorization
-Persists results in localStorage
-dash.html
-Visualization layer
-Displays:
-Metrics
-Event trends
-Category breakdown
-Alerts
-incidents.html
-Incident management interface
-Provides:
-Search
-Filtering
-Status updates
-Export functionality
-style.css
-Centralized design system
-CSS variables for theming
-Grid-based layout and reusable components
-Detection Logic
-flowchart TD
-    A[Log Line] --> B{Keyword Match}
+- Node.js (v18 or higher recommended)
+- MongoDB instance (local or MongoDB Atlas)
+- Google Cloud Console project with OAuth credentials
 
-    B -->|error fail critical| C[High Severity]
-    B -->|warn alert| D[Medium Severity]
-    B -->|none| E[Ignored]
+### Installation Steps
 
-    C --> F[Incident Generated]
-    D --> F
-What is this?
-Event Trend Computation
-flowchart TD
-    A[Log Data] --> B[Extract Timestamp]
-    B --> C[Group into 5-minute buckets]
-    C --> D[Count events]
-    D --> E[Normalize values]
-    E --> F[Render chart]
-What is this?
-Data Storage Model
+1. Clone the repository and install dependencies:
+```bash
+git clone https://github.com/SibhiSS/Sentinel-SIEM.git
+cd Sentinel-SIEM
+npm install
+```
 
-All processed data is stored in browser localStorage:
+2. Configure environment variables by creating a `.env` file in the root directory:
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/sentinel_siem
+PORT=3000
+GOOGLE_CLIENT_ID=your_google_client_id_here
+```
 
-{
-  "totalEvents": 1200,
-  "highSeverity": 45,
-  "alerts": 80,
-  "incidents": [],
-  "logLines": [],
-  "allLogLines": [],
-  "categories": {
-    "Authentication": 200,
-    "Network": 300,
-    "System": 150,
-    "Malware": 50
-  }
-}
-Limitations
+3. Start the application:
+```bash
+node api/index.js
+```
+The server will start on port 3000 (or the port specified in the environment file). The static frontend files are served directly from the root path.
 
-This implementation is a client-side simulation and does not represent a production-grade SIEM system.
+## Deployment
 
-Key limitations include:
+This project is configured for serverless deployment on Vercel. The included `vercel.json` configuration maps `/api/*` routes to the Express serverless functions, while serving the static HTML, JavaScript, and CSS assets natively.
 
-No backend or centralized logging
-No authentication or access control
-No real-time ingestion
-No correlation engine
-Keyword-based detection (low accuracy)
-Limited storage capacity (browser constraints)
-Future Enhancements
-Detection Improvements
-Regex-based parsing
-Structured log extraction (timestamp, IP, user, event)
-Correlation rules (multi-event detection)
-Backend Integration
-Node.js or Python backend
-REST API for ingestion
-Database integration (MongoDB / PostgreSQL)
-Security
-Authentication (JWT-based)
-Role-based access control
-Real-Time Processing
-Streaming via WebSockets or message queues
-Continuous monitoring
-Upgrade Path
-flowchart LR
-    A[Current Frontend System] --> B[Backend API Integration]
-    B --> C[Structured Log Processing]
-    C --> D[Correlation Engine]
-    D --> E[Scalable SIEM Architecture]
-What is this?
-Technology Stack
-HTML5
-CSS3 (custom design system)
-JavaScript (vanilla)
+## Limitations
 
-Browser APIs:
+- The current detection logic relies on keyword matching rather than complex regular expression parsing or stateful correlation.
+- Log processing is bounded by the client's browser memory constraints, making it suitable for moderate file sizes rather than large-scale streaming telemetry.
+- This system is designed as an educational demonstration of SIEM workflows and is not intended for production security environments.
 
-FileReader API
-localStorage
-DOM Event System
-Core Concepts Demonstrated
-Event-driven programming
-Client-side data processing pipelines
-State persistence across views
-Rule-based detection systems
-Incident lifecycle management
-Dashboard and visualization design
-Usage
-Open index.html
-Navigate to Upload page
-Upload a supported log file
-View results in Dashboard and Incidents pages
-Summary
+## License
 
-This project implements a simplified SIEM-inspired pipeline using only frontend technologies. It demonstrates understanding of log processing, event classification, incident tracking, and visualization workflows.
-
-It serves as a foundation for extending into a full-scale SIEM system with backend infrastructure, real-time ingestion, and advanced detection capabilities.
+This project is licensed under the ISC License.
