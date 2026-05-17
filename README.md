@@ -87,3 +87,6 @@ This project is configured for serverless deployment on Vercel. The included `ve
 ## License
 
 This project is licensed under the ISC License.
+
+### Application Modules
+
