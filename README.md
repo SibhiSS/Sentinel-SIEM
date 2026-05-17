@@ -114,3 +114,6 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 
 #### POST /api/login`nStandard credential authentication for the default administrator account, validating user access against the database.
 
+
+#### POST /api/google-login`nVerifies a Google OAuth ID token using the google-auth-library and provisions or authenticates the user transparently.
+
