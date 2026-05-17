@@ -90,3 +90,7 @@ This project is licensed under the ISC License.
 
 ### Application Modules
 
+
+#### 1. Ingestion Engine
+Utilizes the browser's FileReader API for asynchronous file reading, allowing large text blocks to be parsed without blocking the main browser thread.
+
