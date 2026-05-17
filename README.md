@@ -108,3 +108,6 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 
 #### POST /api/logs`nReceives a JSON payload containing the parsed log metrics, category breakdown, and raw incident arrays to be persisted in MongoDB.
 
+
+#### GET /api/logs & GET /api/logs/:id`nRetrieves historical log aggregates and specific detailed metrics for a given log upload, driving the historical dashboard visualizations.
+
