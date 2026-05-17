@@ -124,3 +124,7 @@ Matches log signatures against predefined risk keywords. Generates high or mediu
 #### User Schema
 Stores system administrators and OAuth-provisioned users, tracking their unique username identifiers and credential hashes.
 
+
+#### Log Schema
+Records metadata such as ileName and uploadTime, along with aggregated counts for 	otalEvents, highSeverity, and structured categories.
+
